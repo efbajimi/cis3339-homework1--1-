@@ -3,6 +3,9 @@ const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
+const Student = require('./models/Student');
+const Course = require('./models/Course');
+const Enrollment = require('./models/Enrollment');
 
 // Load settings from backend/.env, no matter which folder the server is started from
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
@@ -111,8 +114,12 @@ async function startServer() {
 
         await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
         console.log('Connected to MongoDB');
+
+        // Wait for collections and unique indexes to be created before accepting requests
+        await Promise.all([Student.init(), Course.init(), Enrollment.init()]);
+        console.log('Database models are ready');
     } catch (error) {
-        console.error('Could not connect to MongoDB. Check that it is running and check backend/.env.');
+        console.error('Could not set up MongoDB. Check that it is running and check backend/.env.');
         console.error(error.message);
         process.exit(1);
     }
