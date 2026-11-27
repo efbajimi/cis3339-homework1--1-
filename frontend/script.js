@@ -1,62 +1,55 @@
-async function searchStudent(event) {
-    event.preventDefault();
-    const name = document.getElementById('studentName').value;
+const API_URL = 'http://localhost:3000/api/students';
 
-    try {
-        const response = await fetch('http://localhost:3000/find-student', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ name })
+// Shows search results. textContent keeps saved text from being run as HTML.
+function showStudents(students) {
+    const table = document.getElementById('resultTable');
+    table.innerHTML = '';
+
+    students.forEach((student) => {
+        const row = table.insertRow();
+        [student.name, student.studentId, student.phone, student.zip].forEach((value) => {
+            row.insertCell().textContent = value;
         });
 
-        if (response.status === 404) {
-            alert("Cannot find the student.");
-            return;
-        }
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Delete';
+        button.addEventListener('click', () => deleteStudent(student._id, student.name, row));
+        row.insertCell().appendChild(button);
+    });
+}
+
+async function searchStudent(event) {
+    event.preventDefault();
+    const name = document.getElementById('studentName').value.trim();
+
+    try {
+        const response = await fetch(`${API_URL}?name=${encodeURIComponent(name)}`);
 
         if (!response.ok) {
             alert("An error occurred while searching for the student.");
             return;
         }
 
-        const student = await response.json();
-        document.getElementById('resultTable').innerHTML = `
-            <tr>
-                <td>${student.name}</td>
-                <td>${student.id}</td>
-                <td>${student.phone}</td>
-                <td>${student.zip}</td>
-                <td><button type="button" onclick="deleteStudent('${encodeURIComponent(student.name)}')">Delete</button></td>
-            </tr>
-        `;
+        const students = await response.json();
+        showStudents(students);
+
+        if (students.length === 0) {
+            alert("Cannot find the student.");
+        }
     } catch (error) {
         console.error("Error:", error);
         alert("An error occurred while searching for the student.");
     }
 }
 
-async function deleteStudent(encodedName) {
-    const name = decodeURIComponent(encodedName);
-
+async function deleteStudent(id, name, row) {
     if (!confirm(`Delete student ${name}?`)) {
         return;
     }
 
     try {
-        const response = await fetch('http://localhost:3000/delete-student', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ name })
-        });
-
-        if (response.status === 404) {
-            alert("Student not found or already deleted.");
-            return;
-        }
+        const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
 
         if (!response.ok) {
             const error = await response.json();
@@ -65,7 +58,7 @@ async function deleteStudent(encodedName) {
         }
 
         alert("Student deleted successfully.");
-        document.getElementById('resultTable').innerHTML = '';
+        row.remove();
     } catch (error) {
         console.error("Error:", error);
         alert("An error occurred while deleting the student.");
@@ -80,12 +73,12 @@ async function addStudent(event) {
     const zip = document.getElementById('addZip').value;
 
     try {
-        const response = await fetch('http://localhost:3000/add-student', {
+        const response = await fetch(API_URL, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ name, id, phone, zip })
+            body: JSON.stringify({ name, studentId: id, phone, zip })
         });
 
         if (!response.ok) {
