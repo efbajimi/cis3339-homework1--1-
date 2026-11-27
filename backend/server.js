@@ -2,6 +2,10 @@ const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
+const mongoose = require('mongoose');
+
+// Load settings from backend/.env, no matter which folder the server is started from
+require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 
 const app = express();
 app.use(cors());
@@ -96,8 +100,30 @@ app.post('/delete-student', async (req, res) => {
     }
 });
 
-// Start the server
-const PORT = 3000;
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
-});
+// Connect to MongoDB first, then start the server
+const PORT = process.env.PORT || 3000;
+
+async function startServer() {
+    try {
+        if (!process.env.MONGODB_URI) {
+            throw new Error('MONGODB_URI is missing from backend/.env');
+        }
+
+        await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
+        console.log('Connected to MongoDB');
+    } catch (error) {
+        console.error('Could not connect to MongoDB. Check that it is running and check backend/.env.');
+        console.error(error.message);
+        process.exit(1);
+    }
+
+    app.listen(PORT, (error) => {
+        if (error) {
+            console.error('Could not start the server:', error.message);
+            process.exit(1);
+        }
+        console.log(`Server is running on http://localhost:${PORT}`);
+    });
+}
+
+startServer();
