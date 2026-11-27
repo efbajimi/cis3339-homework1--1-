@@ -1,5 +1,4 @@
 const express = require('express');
-const cors = require('cors');
 const path = require('path');
 const mongoose = require('mongoose');
 const Student = require('./models/Student');
@@ -14,7 +13,6 @@ const errorHandler = require('./middleware/errorHandler');
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 
 const app = express();
-app.use(cors());
 app.use(express.json());
 
 // Answer with 503 if the database connection is lost
@@ -32,6 +30,19 @@ app.use('/api/enrollments', enrollmentRoutes);
 // Unknown API routes get a JSON 404
 app.use('/api', (req, res) => {
     res.status(404).json({ error: 'API route not found' });
+});
+
+// Serve the built Vue app (created by "npm run build")
+const distPath = path.join(__dirname, '..', 'client', 'dist');
+app.use(express.static(distPath));
+
+// Send index.html for page addresses like /courses, so refreshing them works with Vue Router
+app.get('/{*splat}', (req, res) => {
+    res.sendFile('index.html', { root: distPath }, (error) => {
+        if (error && !res.headersSent) {
+            res.status(404).send('The frontend has not been built. Run "npm run build" first.');
+        }
+    });
 });
 
 app.use(errorHandler);
