@@ -1,0 +1,94 @@
+/* Keeps the plain look of the starter template, with responsive and accessibility improvements */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0 auto;
+    max-width: 48rem;
+    padding: 1rem;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 1.125rem;
+    line-height: 1.4;
+    color: #111;
+    background: #fff;
+}
+
+nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+a { color: #1a0dab; }
+nav a.router-link-exact-active { color: #551a8b; font-weight: bold; }
+
+section { margin-bottom: 2rem; }
+main:focus { outline: none; }
+
+.field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+input, select, button {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1rem;
+    min-height: 2.25rem;
+    max-width: 100%;
+}
+
+input, select {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #666;
+    border-radius: 3px;
+}
+
+input { width: 16rem; }
+select { min-width: 16rem; }
+
+button {
+    padding: 0.25rem 0.75rem;
+    color: #111;
+    background: #efefef;
+    border: 1px solid #666;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) { background: #e0e0e0; }
+button:disabled { cursor: not-allowed; color: #555; }
+
+a:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 3px solid #005fcc;
+    outline-offset: 2px;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+[aria-invalid="true"] { border: 2px solid #a40000; }
+.field-error { flex-basis: 100%; color: #a40000; }
+
+.message { padding: 0.5rem 0.75rem; border-left: 4px solid; }
+.message-success { color: #14532d; background: #ecfdf3; }
+.message-error { color: #8a0000; background: #fff0f0; }
+
+.table-wrapper { overflow-x: auto; margin-top: 0.75rem; }
+table { border: 1px solid #666; border-spacing: 2px; }
+th, td { border: 1px solid #666; padding: 0.25rem 0.5rem; text-align: left; overflow-wrap: anywhere; }
+th { text-align: center; overflow-wrap: normal; }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.skip-link { position: absolute; left: -999rem; }
+.skip-link:focus { position: static; display: inline-block; margin-bottom: 0.5rem; }
+
+@media (max-width: 30rem) {
+    body { font-size: 1rem; }
+    h1 { font-size: 1.6rem; }
+    input, select { width: 100%; min-width: 0; }
+    .field label { flex-basis: 100%; }
+}
